@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yasminaromas - Gestão de Vendas e Encomendas</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-store"></i>
+                <h1>Yasminaromas</h1>
+            </div>
+            <div class="header-info">
+                <span id="currentDate"></span>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="dashboard">
+                <i class="fas fa-home"></i>
+                Dashboard
+            </button>
+            <button class="nav-tab" data-tab="produtos">
+                <i class="fas fa-tags"></i>
+                Produtos
+            </button>
+            <button class="nav-tab" data-tab="calculadora">
+                <i class="fas fa-calculator"></i>
+                Calculadora
+            </button>
+            <button class="nav-tab" data-tab="vendas">
+                <i class="fas fa-shopping-cart"></i>
+                Vendas
+            </button>
+            <button class="nav-tab" data-tab="encomendas">
+                <i class="fas fa-box"></i>
+                Encomendas
+            </button>
+            <button class="nav-tab" data-tab="clientes">
+                <i class="fas fa-users"></i>
+                Clientes
+            </button>
+            <button class="nav-tab" data-tab="relatorios">
+                <i class="fas fa-chart-bar"></i>
+                Relatórios
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="content-section active">
+                <div class="section-header">
+                    <h2><i class="fas fa-home"></i> Dashboard</h2>
+                    <button class="btn btn-primary" id="btn-exportar">
+                        <i class="fas fa-download"></i> Exportar Dados
+                    </button>
+                </div>
+
+                <!-- Cards de Resumo -->
+                <div class="dashboard-cards">
+                    <div class="dash-card card-vendas">
+                        <div class="card-icon"><i class="fas fa-shopping-cart"></i></div>
+                        <div class="card-content">
+                            <h3>Vendas Hoje</h3>
+                            <p class="card-value" id="dash-vendas-hoje">R$ 0,00</p>
+                            <span class="card-detail" id="dash-vendas-hoje-qtd">0 vendas</span>
+                        </div>
+                    </div>
+                    <div class="dash-card card-encomendas">
+                        <div class="card-icon"><i class="fas fa-box"></i></div>
+                        <div class="card-content">
+                            <h3>Encomendas Ativas</h3>
+                            <p class="card-value" id="dash-encomendas-ativas">0</p>
+                            <span class="card-detail" id="dash-encomendas-valor">R$ 0,00 a receber</span>
+                        </div>
+                    </div>
+                    <div class="dash-card card-produtos">
+                        <div class="card-icon"><i class="fas fa-tags"></i></div>
+                        <div class="card-content">
+                            <h3>Produtos</h3>
+                            <p class="card-value" id="dash-produtos-total">0</p>
+                            <span class="card-detail" id="dash-produtos-estoque">0 em estoque</span>
+                        </div>
+                    </div>
+                    <div class="dash-card card-lucro">
+                        <div class="card-icon"><i class="fas fa-dollar-sign"></i></div>
+                        <div class="card-content">
+                            <h3>Lucro do Mês</h3>
+                            <p class="card-value" id="dash-lucro-mes">R$ 0,00</p>
+                            <span class="card-detail" id="dash-margem">0% margem</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alertas e Lembretes -->
+                <div class="alerts-section">
+                    <h3><i class="fas fa-bell"></i> Alertas e Lembretes</h3>
+                    <div id="alerts-container" class="alerts-list">
+                        <div class="alert-empty">
+                            <i class="fas fa-check-circle"></i>
+                            <p>Tudo em ordem! Nenhum alerta no momento.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Atividades Recentes -->
+                <div class="recent-activity">
+                    <h3><i class="fas fa-history"></i> Atividades Recentes</h3>
+                    <div id="recent-activity-list"></div>
+                </div>
+            </section>
+
+            <!-- Produtos Section -->
+            <section id="produtos-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-tags"></i> Cadastro de Produtos</h2>
+                    <button class="btn btn-primary" id="novoproduto">
+                        <i class="fas fa-plus"></i> Novo Produto
+                    </button>
+                </div>
+
+                <!-- Formulário de Produto -->
+                <div class="form-container" id="form-produto" style="display: none;">
+                    <div class="form-header">
+                        <h3>Cadastro de Produto</h3>
+                        <button class="btn-close" id="close-produto-form">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form id="produto-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="produto-nome">Nome do Produto *</label>
+                                <input type="text" id="produto-nome" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="produto-categoria">Categoria *</label>
+                                <select id="produto-categoria" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="Aromas">Aromas</option>
+                                    <option value="Difusores">Difusores</option>
+                                    <option value="Velas">Velas</option>
+                                    <option value="Sachês">Sachês</option>
+                                    <option value="Óleos">Óleos Essenciais</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="produto-custo">Custo de Produção (R$) *</label>
+                                <input type="number" id="produto-custo" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="produto-margem">Margem de Lucro (%) *</label>
+                                <input type="number" id="produto-margem" step="0.01" min="0" value="50" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="produto-preco">Preço de Venda (R$) *</label>
+                                <input type="number" id="produto-preco" step="0.01" min="0" required readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="produto-estoque">Estoque Inicial</label>
+                                <input type="number" id="produto-estoque" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="produto-estoque-min">Estoque Mínimo</label>
+                                <input type="number" id="produto-estoque-min" min="0" value="5">
+                            </div>
+                            <div class="form-group">
+                                <label for="produto-tempo">Tempo de Produção (dias)</label>
+                                <input type="number" id="produto-tempo" min="0" value="1">
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="produto-descricao">Descrição</label>
+                                <textarea id="produto-descricao" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" id="cancel-produto">Cancelar</button>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Salvar Produto
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista de Produtos -->
+                <div class="table-container">
+                    <div class="filter-bar">
+                        <input type="text" id="search-produtos" placeholder="Buscar produtos..." class="search-input">
+                        <select id="filter-categoria" class="status-filter">
+                            <option value="">Todas as Categorias</option>
+                            <option value="Aromas">Aromas</option>
+                            <option value="Difusores">Difusores</option>
+                            <option value="Velas">Velas</option>
+                            <option value="Sachês">Sachês</option>
+                            <option value="Óleos">Óleos Essenciais</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                    <table class="data-table" id="produtos-table">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Categoria</th>
+                                <th>Custo</th>
+                                <th>Margem</th>
+                                <th>Preço Venda</th>
+                                <th>Estoque</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="produtos-tbody">
+                            <tr class="empty-state">
+                                <td colspan="8">
+                                    <i class="fas fa-inbox"></i>
+                                    <p>Nenhum produto cadastrado ainda</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Calculadora de Custos Section -->
+            <section id="calculadora-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-calculator"></i> Calculadora de Custos</h2>
+                    <button class="btn btn-primary" id="nova-calculadora">
+                        <i class="fas fa-plus"></i> Novo Cálculo
+                    </button>
+                </div>
+
+                <!-- Formulário de Cálculo Ativo -->
+                <div class="calculator-container" id="calculator-active" style="display: none;">
+                    <div class="calc-header">
+                        <h3>Calculando Custo do Produto</h3>
+                        <button class="btn-close" id="close-calculator">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+
+                    <!-- Informações do Produto -->
+                    <div class="calc-product-info">
+                        <div class="form-grid" style="grid-template-columns: 2fr 1fr;">
+                            <div class="form-group">
+                                <label for="calc-produto-nome">Nome do Produto *</label>
+                                <input type="text" id="calc-produto-nome" placeholder="Ex: Difusor Lavanda 100ml" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="calc-quantidade-producao">Quantidade a Produzir *</label>
+                                <input type="number" id="calc-quantidade-producao" min="1" value="1" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Conversor de Custo por Porção -->
+                    <div class="converter-section">
+                        <div class="converter-header">
+                            <h4><i class="fas fa-calculator"></i> Conversor Rápido - Custo por Porção</h4>
+                            <span class="converter-help">💡 Use para calcular quanto custa usar parte de uma embalagem</span>
+                        </div>
+                        <div class="converter-grid">
+                            <div class="converter-col">
+                                <h5>Você Comprou:</h5>
+                                <div class="form-group">
+                                    <label>Material</label>
+                                    <input type="text" id="conv-material" placeholder="Ex: Cera Parafina">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group" style="flex: 2;">
+                                        <label>Quantidade Total</label>
+                                        <input type="number" id="conv-qtd-comprada" step="0.01" min="0" placeholder="1000">
+                                    </div>
+                                    <div class="form-group" style="flex: 1;">
+                                        <label>Unidade</label>
+                                        <select id="conv-unidade-comprada">
+                                            <option value="g">g</option>
+                                            <option value="kg">kg</option>
+                                            <option value="ml">ml</option>
+                                            <option value="L">L</option>
+                                            <option value="un">unidades</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Preço Pago (R$)</label>
+                                    <input type="number" id="conv-preco-pago" step="0.01" min="0" placeholder="50.00">
+                                </div>
+                            </div>
+
+                            <div class="converter-arrow">
+                                <i class="fas fa-arrow-right"></i>
+                            </div>
+
+                            <div class="converter-col">
+                                <h5>Você Vai Usar:</h5>
+                                <div class="form-row">
+                                    <div class="form-group" style="flex: 2;">
+                                        <label>Quantidade Usada</label>
+                                        <input type="number" id="conv-qtd-usada" step="0.01" min="0" placeholder="100">
+                                    </div>
+                                    <div class="form-group" style="flex: 1;">
+                                        <label>Unidade</label>
+                                        <select id="conv-unidade-usada">
+                                            <option value="g">g</option>
+                                            <option value="kg">kg</option>
+                                            <option value="ml">ml</option>
+                                            <option value="L">L</option>
+                                            <option value="un">unidades</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="converter-result">
+                                    <div class="conv-result-item">
+                                        <span class="conv-label">Custo por porção:</span>
+                                        <span class="conv-value" id="conv-custo-porcao">R$ 0,00</span>
+                                    </div>
+                                    <div class="conv-result-item small">
+                                        <span class="conv-label">Rende:</span>
+                                        <span class="conv-value" id="conv-rendimento">0 porções</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="converter-actions">
+                            <button type="button" class="btn btn-secondary btn-sm" id="limpar-conversor">
+                                <i class="fas fa-eraser"></i> Limpar
+                            </button>
+                            <button type="button" class="btn btn-success" id="adicionar-conversor">
+                                <i class="fas fa-plus-circle"></i> Adicionar aos Materiais
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Materiais -->
+                    <div class="calc-materials">
+                        <div class="calc-materials-header">
+                            <h4><i class="fas fa-box"></i> Materiais/Ingredientes</h4>
+                            <button class="btn btn-success btn-sm" id="add-material">
+                                <i class="fas fa-plus"></i> Adicionar Material
+                            </button>
+                        </div>
+
+                        <table class="data-table" id="materials-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 35%;">Material</th>
+                                    <th style="width: 15%;">Quantidade</th>
+                                    <th style="width: 15%;">Unidade</th>
+                                    <th style="width: 15%;">Custo Unit.</th>
+                                    <th style="width: 15%;">Subtotal</th>
+                                    <th style="width: 5%;">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="materials-tbody">
+                                <tr class="empty-state">
+                                    <td colspan="6">
+                                        <i class="fas fa-inbox"></i>
+                                        <p>Clique em "Adicionar Material" para começar</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Custos Adicionais -->
+                    <div class="calc-additional">
+                        <h4><i class="fas fa-plus-circle"></i> Custos Adicionais (Opcional)</h4>
+                        <div class="form-grid" style="grid-template-columns: repeat(3, 1fr);">
+                            <div class="form-group">
+                                <label for="calc-embalagem">Embalagem (R$)</label>
+                                <input type="number" id="calc-embalagem" step="0.01" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="calc-mao-obra">Mão de Obra (R$)</label>
+                                <input type="number" id="calc-mao-obra" step="0.01" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="calc-outros">Outros Custos (R$)</label>
+                                <input type="number" id="calc-outros" step="0.01" min="0" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resultado do Cálculo -->
+                    <div class="calc-result">
+                        <div class="result-grid">
+                            <div class="result-item">
+                                <span class="result-label">Custo dos Materiais:</span>
+                                <span class="result-value" id="result-materiais">R$ 0,00</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Custos Adicionais:</span>
+                                <span class="result-value" id="result-adicionais">R$ 0,00</span>
+                            </div>
+                            <div class="result-item result-total">
+                                <span class="result-label">CUSTO TOTAL:</span>
+                                <span class="result-value" id="result-total">R$ 0,00</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Custo por Unidade:</span>
+                                <span class="result-value" id="result-unitario">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ações -->
+                    <div class="calc-actions">
+                        <button class="btn btn-secondary" id="limpar-calculo">
+                            <i class="fas fa-eraser"></i> Limpar
+                        </button>
+                        <button class="btn btn-info" id="salvar-composicao">
+                            <i class="fas fa-save"></i> Salvar Composição
+                        </button>
+                        <button class="btn btn-success" id="criar-produto-calc">
+                            <i class="fas fa-tags"></i> Criar Produto com Este Custo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista de Composições Salvas -->
+                <div class="table-container">
+                    <div class="filter-bar">
+                        <input type="text" id="search-composicoes" placeholder="Buscar composições..." class="search-input">
+                    </div>
+                    <table class="data-table" id="composicoes-table">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Materiais</th>
+                                <th>Custo Total</th>
+                                <th>Custo Unitário</th>
+                                <th>Data</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="composicoes-tbody">
+                            <tr class="empty-state">
+                                <td colspan="6">
+                                    <i class="fas fa-inbox"></i>
+                                    <p>Nenhuma composição salva ainda</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Vendas Section -->
+            <section id="vendas-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-shopping-cart"></i> Registro de Vendas</h2>
+                    <button class="btn btn-primary" id="novavenda">
+                        <i class="fas fa-plus"></i> Nova Venda
+                    </button>
+                </div>
+
+                <!-- Formulário de Nova Venda -->
+                <div class="form-container" id="form-venda" style="display: none;">
+                    <div class="form-header">
+                        <h3>Nova Venda</h3>
+                        <button class="btn-close" id="close-venda-form">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form id="venda-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="venda-produto">Produto *</label>
+                                <select id="venda-produto" required>
+                                    <option value="">Selecione ou digite abaixo...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="venda-produto-manual">Ou digite manualmente</label>
+                                <input type="text" id="venda-produto-manual" placeholder="Nome do produto">
+                            </div>
+                            <div class="form-group">
+                                <label for="venda-cliente">Cliente</label>
+                                <select id="venda-cliente">
+                                    <option value="">Selecione ou digite abaixo...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="venda-cliente-manual">Ou digite manualmente</label>
+                                <input type="text" id="venda-cliente-manual" placeholder="Nome do cliente">
+                            </div>
+                            <div class="form-group">
+                                <label for="venda-quantidade">Quantidade *</label>
+                                <input type="number" id="venda-quantidade" min="1" value="1" required>
+                                <small id="venda-estoque-info"></small>
+                            </div>
+                            <div class="form-group">
+                                <label for="venda-valor">Valor Unitário (R$) *</label>
+                                <input type="number" id="venda-valor" step="0.01" min="0" required>
+                                <small id="venda-custo-info"></small>
+                            </div>
+                            <div class="form-group">
+                                <label for="venda-pagamento">Forma de Pagamento *</label>
+                                <select id="venda-pagamento" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="Dinheiro">Dinheiro</option>
+                                    <option value="Cartão Débito">Cartão Débito</option>
+                                    <option value="Cartão Crédito">Cartão Crédito</option>
+                                    <option value="PIX">PIX</option>
+                                    <option value="Transferência">Transferência</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="venda-observacoes">Observações</label>
+                                <textarea id="venda-observacoes" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" id="cancel-venda">Cancelar</button>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Salvar Venda
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista de Vendas -->
+                <div class="table-container">
+                    <div class="filter-bar">
+                        <input type="text" id="search-vendas" placeholder="Buscar vendas..." class="search-input">
+                        <input type="date" id="filter-vendas-date" class="date-filter">
+                    </div>
+                    <table class="data-table" id="vendas-table">
+                        <thead>
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>Produto</th>
+                                <th>Cliente</th>
+                                <th>Qtd</th>
+                                <th>Valor Unit.</th>
+                                <th>Total</th>
+                                <th>Pagamento</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vendas-tbody">
+                            <tr class="empty-state">
+                                <td colspan="8">
+                                    <i class="fas fa-inbox"></i>
+                                    <p>Nenhuma venda registrada ainda</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Encomendas Section -->
+            <section id="encomendas-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-box"></i> Registro de Encomendas</h2>
+                    <button class="btn btn-primary" id="novaencomenda">
+                        <i class="fas fa-plus"></i> Nova Encomenda
+                    </button>
+                </div>
+
+                <!-- Formulário de Nova Encomenda -->
+                <div class="form-container" id="form-encomenda" style="display: none;">
+                    <div class="form-header">
+                        <h3>Nova Encomenda</h3>
+                        <button class="btn-close" id="close-encomenda-form">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form id="encomenda-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="encomenda-cliente">Cliente *</label>
+                                <select id="encomenda-cliente" required>
+                                    <option value="">Selecione ou digite abaixo...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="encomenda-cliente-manual">Ou digite manualmente</label>
+                                <input type="text" id="encomenda-cliente-manual" placeholder="Nome do cliente">
+                            </div>
+                            <div class="form-group">
+                                <label for="encomenda-telefone">Telefone</label>
+                                <input type="tel" id="encomenda-telefone">
+                            </div>
+                            <div class="form-group">
+                                <label for="encomenda-produto">Produto *</label>
+                                <select id="encomenda-produto" required>
+                                    <option value="">Selecione ou digite abaixo...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="encomenda-produto-manual">Ou digite manualmente</label>
+                                <input type="text" id="encomenda-produto-manual" placeholder="Nome do produto">
+                            </div>
+                            <div class="form-group">
+                                <label for="encomenda-quantidade">Quantidade *</label>
+                                <input type="number" id="encomenda-quantidade" min="1" value="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="encomenda-valor">Valor Total (R$) *</label>
+                                <input type="number" id="encomenda-valor" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="encomenda-entrada">Valor Entrada (R$)</label>
+                                <input type="number" id="encomenda-entrada" step="0.01" min="0" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="encomenda-entrega">Data de Entrega *</label>
+                                <input type="date" id="encomenda-entrega" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="encomenda-status">Status *</label>
+                                <select id="encomenda-status" required>
+                                    <option value="Pendente">Pendente</option>
+                                    <option value="Em Produção">Em Produção</option>
+                                    <option value="Pronto">Pronto</option>
+                                    <option value="Entregue">Entregue</option>
+                                    <option value="Cancelado">Cancelado</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="encomenda-observacoes">Observações</label>
+                                <textarea id="encomenda-observacoes" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" id="cancel-encomenda">Cancelar</button>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Salvar Encomenda
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista de Encomendas -->
+                <div class="table-container">
+                    <div class="filter-bar">
+                        <input type="text" id="search-encomendas" placeholder="Buscar encomendas..." class="search-input">
+                        <select id="filter-status" class="status-filter">
+                            <option value="">Todos os Status</option>
+                            <option value="Pendente">Pendente</option>
+                            <option value="Em Produção">Em Produção</option>
+                            <option value="Pronto">Pronto</option>
+                            <option value="Entregue">Entregue</option>
+                            <option value="Cancelado">Cancelado</option>
+                        </select>
+                    </div>
+                    <table class="data-table" id="encomendas-table">
+                        <thead>
+                            <tr>
+                                <th>Data Pedido</th>
+                                <th>Cliente</th>
+                                <th>Telefone</th>
+                                <th>Produto</th>
+                                <th>Qtd</th>
+                                <th>Valor</th>
+                                <th>Entrada</th>
+                                <th>Saldo</th>
+                                <th>Entrega</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="encomendas-tbody">
+                            <tr class="empty-state">
+                                <td colspan="11">
+                                    <i class="fas fa-inbox"></i>
+                                    <p>Nenhuma encomenda registrada ainda</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Clientes Section -->
+            <section id="clientes-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-users"></i> Cadastro de Clientes</h2>
+                    <button class="btn btn-primary" id="novocliente">
+                        <i class="fas fa-plus"></i> Novo Cliente
+                    </button>
+                </div>
+
+                <!-- Formulário de Cliente -->
+                <div class="form-container" id="form-cliente" style="display: none;">
+                    <div class="form-header">
+                        <h3>Cadastro de Cliente</h3>
+                        <button class="btn-close" id="close-cliente-form">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form id="cliente-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="cliente-nome">Nome *</label>
+                                <input type="text" id="cliente-nome" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cliente-telefone">Telefone *</label>
+                                <input type="tel" id="cliente-telefone" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cliente-email">E-mail</label>
+                                <input type="email" id="cliente-email">
+                            </div>
+                            <div class="form-group">
+                                <label for="cliente-aniversario">Aniversário</label>
+                                <input type="date" id="cliente-aniversario">
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="cliente-endereco">Endereço</label>
+                                <input type="text" id="cliente-endereco">
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="cliente-observacoes">Observações</label>
+                                <textarea id="cliente-observacoes" rows="3"></textarea>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" id="cancel-cliente">Cancelar</button>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Salvar Cliente
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista de Clientes -->
+                <div class="table-container">
+                    <div class="filter-bar">
+                        <input type="text" id="search-clientes" placeholder="Buscar clientes..." class="search-input">
+                    </div>
+                    <table class="data-table" id="clientes-table">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Telefone</th>
+                                <th>E-mail</th>
+                                <th>Total Compras</th>
+                                <th>Última Compra</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientes-tbody">
+                            <tr class="empty-state">
+                                <td colspan="6">
+                                    <i class="fas fa-inbox"></i>
+                                    <p>Nenhum cliente cadastrado ainda</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Relatórios Section -->
+            <section id="relatorios-section" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> Relatórios</h2>
+                </div>
+
+                <div class="reports-grid">
+                    <!-- Resumo de Vendas -->
+                    <div class="report-card">
+                        <div class="report-header">
+                            <h3><i class="fas fa-shopping-cart"></i> Vendas</h3>
+                        </div>
+                        <div class="report-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Hoje</span>
+                                <span class="stat-value" id="vendas-hoje">R$ 0,00</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Este Mês</span>
+                                <span class="stat-value" id="vendas-mes">R$ 0,00</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Total</span>
+                                <span class="stat-value" id="vendas-total">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lucro e Margem -->
+                    <div class="report-card">
+                        <div class="report-header">
+                            <h3><i class="fas fa-dollar-sign"></i> Lucro</h3>
+                        </div>
+                        <div class="report-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Lucro Hoje</span>
+                                <span class="stat-value" id="lucro-hoje">R$ 0,00</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Lucro Mês</span>
+                                <span class="stat-value" id="lucro-mes">R$ 0,00</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Margem Média</span>
+                                <span class="stat-value" id="margem-media">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Produtos Mais Vendidos -->
+                    <div class="report-card full-width">
+                        <div class="report-header">
+                            <h3><i class="fas fa-star"></i> Produtos Mais Vendidos</h3>
+                        </div>
+                        <div id="produtos-mais-vendidos" class="chart-container"></div>
+                    </div>
+
+                    <!-- Clientes Top -->
+                    <div class="report-card">
+                        <div class="report-header">
+                            <h3><i class="fas fa-trophy"></i> Top Clientes</h3>
+                        </div>
+                        <div id="top-clientes" class="chart-container"></div>
+                    </div>
+
+                    <!-- Formas de Pagamento -->
+                    <div class="report-card">
+                        <div class="report-header">
+                            <h3><i class="fas fa-credit-card"></i> Formas de Pagamento</h3>
+                        </div>
+                        <div id="pagamentos-chart" class="chart-container"></div>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal de Confirmação -->
+    <div class="modal" id="confirmModal" style="display: none;">
+        <div class="modal-content">
+            <h3>Confirmação</h3>
+            <p id="confirmMessage"></p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="confirmCancel">Cancelar</button>
+                <button class="btn btn-danger" id="confirmDelete">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Detalhes do Cliente -->
+    <div class="modal" id="clienteDetalhesModal" style="display: none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3><i class="fas fa-user"></i> Detalhes do Cliente</h3>
+                <button class="btn-close" id="closeClienteDetalhes">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="clienteDetalhesContent"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Exportar/Importar -->
+    <div class="modal" id="exportModal" style="display: none;">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3><i class="fas fa-download"></i> Backup de Dados</h3>
+                <button class="btn-close" id="closeExportModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="export-content">
+                <div class="export-section">
+                    <h4><i class="fas fa-file-export"></i> Exportar Dados</h4>
+                    <p>Faça backup de todos os seus dados em formato JSON.</p>
+                    <button class="btn btn-success" id="btn-export-json">
+                        <i class="fas fa-download"></i> Baixar Backup Completo
+                    </button>
+                    <button class="btn btn-info" id="btn-export-excel">
+                        <i class="fas fa-file-excel"></i> Exportar para CSV
+                    </button>
+                </div>
+                <div class="export-section">
+                    <h4><i class="fas fa-file-import"></i> Importar Dados</h4>
+                    <p>Restaure um backup anterior. <strong>Atenção:</strong> Isso substituirá todos os dados atuais.</p>
+                    <input type="file" id="import-file" accept=".json" style="display: none;">
+                    <button class="btn btn-warning" id="btn-import-json">
+                        <i class="fas fa-upload"></i> Restaurar Backup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+
